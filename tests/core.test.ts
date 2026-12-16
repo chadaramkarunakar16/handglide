@@ -43,6 +43,7 @@ test("paying and passwords are blocked; sending, deleting and shells ask first",
   assert.equal(assess(type, "password field", "none", "chrome").risk, "block");
   assert.equal(assess(click, "button", "pay", "chrome").risk, "block");
   assert.equal(assess(click, "Send button", "none", "chrome").risk, "confirm");
+  for (const check of ["I'm not a robot checkbox", "reCAPTCHA", "Verify you are human"]) assert.equal(assess(click, check, "none", "chrome").risk, "block");
   assert.equal(assess(enter, "message box", "send", "chrome").risk, "confirm");
   assert.equal(assess(type, "prompt", "none", "console").risk, "confirm");
   assert.equal(assess(click, "Search box", "nonsense", "chrome").risk, "confirm");

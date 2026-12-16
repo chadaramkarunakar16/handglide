@@ -62,6 +62,8 @@ interface Drawn {
   close: HTMLButtonElement;
   area: { left: number; top: number; right: number; bottom: number };
   timer: number;
+  /** An outline or arrow: clicking what it points at removes it. */
+  pointer: boolean;
 }
 
 const drawn = new Set<Drawn>();
@@ -161,7 +163,8 @@ function add(m: Mark): void {
   close.title = "Remove this drawing";
   close.style.left = `${Math.max(2, area.left - 24)}px`;
   close.style.top = `${Math.max(2, area.top - 24)}px`;
-  const entry: Drawn = { el, close, area, timer: window.setTimeout(() => remove(entry), STALE_MS) };
+  const pointer = m.shape === "circle" || m.shape === "box" || m.shape === "arrow";
+  const entry: Drawn = { el, close, area, pointer, timer: window.setTimeout(() => remove(entry), STALE_MS) };
   close.addEventListener("click", () => remove(entry));
   drawn.add(entry);
 }
@@ -169,6 +172,13 @@ function add(m: Mark): void {
 hg.on("draw", (data) => {
   if (data) add(data as Mark);
   else for (const d of [...drawn]) remove(d);
+});
+
+hg.on("clicked", (data) => {
+  const { x, y } = data as { x: number; y: number };
+  const hit = [...drawn].some(({ pointer, area: a }) => pointer && x >= a.left - 24 && x <= a.right + 24 && y >= a.top - 24 && y <= a.bottom + 24);
+  // one step is often drawn with more than one outline: the click that hits any of them finishes with all of them
+  if (hit) for (const d of [...drawn]) if (d.pointer) remove(d);
 });
 
 // The close button appears when the pointer is near a drawing, and only the button itself takes a click.

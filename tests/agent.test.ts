@@ -334,3 +334,17 @@ test("while a lesson waits for the user, their screen is not streamed", async ()
   assert.equal(r.sent.filter((m) => m.realtimeInput?.video).length, before);
   r.agent.stop();
 });
+
+test("clicking what an outline is round takes the outline away", async () => {
+  let n = 0;
+  let polls = 0;
+  const hit: number[][] = [];
+  const r = rig({ clicks: () => ({ n: ++polls === 3 ? ++n : n, x: 500, y: 500 }) });
+  (r.agent as any).d.clicked = (x: number, y: number) => hit.push([x, y]);
+  await r.agent.ask("where is it");
+  r.call("draw", { shape: "box", x: 450, y: 450, to_x: 550, to_y: 550, they_act_next: false });
+  for (let i = 0; i < 5; i++) await r.tick();
+  assert.deepEqual(hit, [[500, 500]]);
+  r.turn("It is there.");
+  r.agent.stop("done");
+});

@@ -89,7 +89,9 @@ function createWindows(): void {
   overlay = win("overlay.html", { ...floating, ...bounds, height: bounds.height - 1, enableLargerThanScreen: true, focusable: false, skipTaskbar: true, title: "HandGlide notes" });
   for (const w of [bar, overlay]) {
     w.setAlwaysOnTop(true, "screen-saver");
-    w.setContentProtection(true); // our own windows are never in the pictures the model sees
+    // our own windows are never in the pictures the model sees. That also hides them from screen recorders, so
+    // HANDGLIDE_RECORD=1 shows them, for making a video: the model can then see them too.
+    w.setContentProtection(process.env.HANDGLIDE_RECORD !== "1");
   }
   // clicks go through it; mouse moves are still reported, so a drawing's close button can be reached
   overlay.setIgnoreMouseEvents(true, { forward: true });
@@ -259,6 +261,9 @@ function openLog(): void {
   void shell.openPath(file("activity.log"));
 }
 
+const WELCOME = "https://chadaramkarunakar16.github.io/handglide/";
+let guestWindow: ReturnType<typeof spawn> | null = null;
+
 /** Live tests keep links inside their own browser window (HANDGLIDE_TEST_BROWSER: the program and its profile). */
 async function openUrl(url: string, how?: { browser?: string; guest: boolean }): Promise<{ ok?: boolean; reason?: string; name?: string; pid?: number }> {
   if (process.env.HANDGLIDE_ONLY_PID) {
@@ -268,14 +273,27 @@ async function openUrl(url: string, how?: { browser?: string; guest: boolean }):
   }
   const want = BROWSERS.find((b) => b === how?.browser) ?? "";
   if (!how?.guest && !want) return shell.openExternal(url).then(() => ({}));
-  const found = launch(want, !!how?.guest, url, file("guest-browser"), process.env, fs.existsSync);
-  if (!found) return { ok: false, reason: `${want || "no supported browser"} is not installed` };
-  // detached, so the window stays when HandGlide is closed
-  const child = spawn(found.exe, found.args, { detached: true, stdio: "ignore" });
-  child.on("error", () => {});
-  child.unref();
+  const open = (address: string) => {
+    const found = launch(want, !!how?.guest, address, file("guest-browser"), process.env, fs.existsSync);
+    if (!found) return null;
+    // detached, so the window stays when HandGlide is closed
+    const child = spawn(found.exe, found.args, { detached: true, stdio: "ignore" });
+    child.on("error", () => {});
+    child.unref();
+    return { child, name: found.name };
+  };
+  const missing = { ok: false, reason: `${want || "no supported browser"} is not installed` };
+  // a fresh guest window starts on HandGlide's own page, so it never appears blank and says what it is
+  if (how?.guest && (!guestWindow || guestWindow.exitCode !== null)) {
+    const first = open(WELCOME);
+    if (!first) return missing;
+    guestWindow = first.child;
+    await new Promise((r) => setTimeout(r, 2500));
+  }
+  const next = open(url);
+  if (!next) return missing;
   // a guest window has a process of its own, so it can be picked out from the user's browser
-  return how?.guest ? { pid: child.pid, name: found.name } : { name: found.name };
+  return how?.guest ? { pid: guestWindow?.pid, name: next.name } : { name: next.name };
 }
 
 function createAgent(): void {
@@ -324,6 +342,11 @@ function createAgent(): void {
     suggest: (request, reply) => suggest(llm(), request, reply),
     suggestions: (next) => tell(bar, "next", next),
     draw,
+    clicked: (x, y) => {
+      const p = screen.screenToDipPoint({ x, y });
+      const o = overlay.getBounds();
+      tell(overlay, "clicked", { x: p.x - o.x, y: p.y - o.y });
+    },
     camera,
     readHand: (jpeg) => readHand(llm(), jpeg),
     check: (request, reply, jpeg) => check(llm(), request, reply, jpeg),

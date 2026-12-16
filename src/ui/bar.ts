@@ -2,7 +2,7 @@ import type { Bridge } from "./bridge.ts";
 
 const hg = (window as unknown as { hg: Bridge }).hg;
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-const text = $<HTMLInputElement>("text");
+const text = $<HTMLTextAreaElement>("text");
 const mic = $<HTMLButtonElement>("mic");
 const status = $("status");
 const confirmRow = $("confirm");
@@ -37,12 +37,18 @@ function wake(): void {
   }, REST_AFTER);
 }
 
-text.addEventListener("input", wake);
+text.addEventListener("input", () => {
+  wake();
+  fit();
+});
 text.addEventListener("keydown", (e) => {
   wake();
-  if (e.key === "Enter" && text.value.trim()) {
+  if (e.key !== "Enter") return;
+  e.preventDefault(); // Enter sends; it never adds a line
+  if (text.value.trim()) {
     hg.send("ask", text.value);
     text.value = "";
+    fit();
   }
 });
 let lastEsc = 0;

@@ -26,10 +26,11 @@ body:has(#orb:not([hidden])) { -webkit-app-region: drag; padding: 0; }
 body:has(#orb:not([hidden])) #orb { -webkit-app-region: no-drag; }
 @keyframes breathe { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); } 50% { box-shadow: 0 0 9px 1px rgba(255, 255, 255, .45); } }
 #box { background: var(--bg); border: 1px solid var(--line); border-radius: 28px; padding: 7px 9px 7px 12px; -webkit-app-region: drag; }
-#box button, #box input { -webkit-app-region: no-drag; }
-.row { display: flex; align-items: center; gap: 4px; height: 40px; }
+#box button, #box textarea { -webkit-app-region: no-drag; }
+.row { display: flex; align-items: center; gap: 4px; min-height: 40px; }
 #logo { width: 28px; height: 28px; margin-right: 8px; -webkit-user-drag: none; }
-#text { flex: 1; min-width: 0; font-size: 15px; outline: 0; }
+/* a long command wraps and the bar grows downwards, so all of it can be read */
+#text { flex: 1; min-width: 0; font-size: 15px; line-height: 21px; padding: 4px 0; outline: 0; resize: none; field-sizing: content; max-height: 134px; overflow-y: auto; }
 .round { width: 34px; height: 34px; padding: 0; border-radius: 50%; display: grid; place-items: center; color: #cfcfcf; }
 .round:hover { background: rgba(255, 255, 255, .09); color: #fff; }
 .round svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }

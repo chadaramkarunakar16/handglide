@@ -61,6 +61,8 @@ export interface Deps {
   ownPoint?(x: number, y: number): boolean;
   /** Draws over the screen; null clears every drawing. */
   draw?(mark: Mark | null): void;
+  /** The user clicked here: an outline or arrow they clicked on is done with. */
+  clicked?(x: number, y: number): void;
   camera?: {
     /** One picture, with a preview on screen while the camera is on. A countdown first for the hand game. */
     snap(countdown: boolean): Promise<Buffer | null>;
@@ -577,9 +579,27 @@ export class Agent {
       }
     }
     this.d.draw?.(mark);
+    if (mark.shape !== "path" && mark.shape !== "note") void this.clearOnClick();
     // a pointer at something is something for them to do
     if (mark.shape !== "path" && mark.shape !== "note" && args.they_act_next !== false) await this.expectUser();
     this.reply(call, run, { result: "drawn", ...(around ? { around } : {}) });
+  }
+
+  private clicking = 0;
+
+  /** A click on an outline or arrow takes it away at once, whether or not a lesson is waiting for it. */
+  private async clearOnClick(): Promise<void> {
+    const mine = ++this.clicking;
+    let seen = (await this.d.hands.send({ op: "clicks" })).n ?? 0;
+    // about a minute and a half, as long as a drawing stays up
+    for (let i = 0; i < 750 && mine === this.clicking; i++) {
+      await this.sleep(120);
+      const at = await this.d.hands.send({ op: "clicks" });
+      if (!at.ok) return;
+      if (at.n === seen) continue;
+      seen = at.n ?? 0;
+      if (!this.d.ownPoint?.(at.x ?? 0, at.y ?? 0)) this.d.clicked?.(at.x ?? 0, at.y ?? 0);
+    }
   }
 
   private endLesson(): void {

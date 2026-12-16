@@ -63,8 +63,11 @@ public static class Hands {
           if (first != 0 && now - first < 1000) { Line("{\"event\":\"esc\"}"); first = 0; } else first = now;
         }
         was = down;
-        bool l = !ours && (GetAsyncKeyState(0x01) & 0x8000) != 0, r = !ours && (GetAsyncKeyState(0x02) & 0x8000) != 0, e = !ours && (GetAsyncKeyState(0x0D) & 0x8000) != 0;
-        if ((l && !heldL) || (r && !heldR) || (e && !heldE)) { POINT at; GetCursorPos(out at); ClickX = at.X; ClickY = at.Y; Clicks++; }
+        // a touchpad tap can be over between two looks: the low bit says a button went down since the last one
+        short sl = GetAsyncKeyState(0x01), sr = GetAsyncKeyState(0x02), se = GetAsyncKeyState(0x0D);
+        bool l = !ours && (sl & 0x8000) != 0, r = !ours && (sr & 0x8000) != 0, e = !ours && (se & 0x8000) != 0;
+        bool tap = !ours && ((!l && !heldL && (sl & 1) != 0) || (!r && !heldR && (sr & 1) != 0));
+        if (tap || (l && !heldL) || (r && !heldR) || (e && !heldE)) { POINT at; GetCursorPos(out at); ClickX = at.X; ClickY = at.Y; Clicks++; }
         heldL = l; heldR = r; heldE = e;
         IntPtr f = GetForegroundWindow();
         if (f != IntPtr.Zero && PidOf(f) != Own) lastOther = f;
