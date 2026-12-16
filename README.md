@@ -16,7 +16,7 @@ HandGlide is not affiliated with OpenAI, Google, Anthropic or OpenRouter. See th
 
 ## Install
 
-1. Build the installer (below), or download it from Releases once published.
+1. Download the installer from the [latest release](https://github.com/chadaramkarunakar16/handglide/releases/latest), or build it yourself (below).
 2. It is not code-signed yet, so Windows may warn you: **More info > Run anyway**.
 3. Choose a provider in Settings and paste its API key. Gemini keys are free to create at [aistudio.google.com/apikey](https://aistudio.google.com/apikey).
 
