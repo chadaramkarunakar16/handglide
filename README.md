@@ -6,6 +6,12 @@ Talk to your Windows computer, or type, and watch it happen. An open-source alte
 
 HandGlide is not affiliated with OpenAI, Google, Anthropic or OpenRouter. See the one-page introduction: https://chadaramkarunakar16.github.io/handglide/
 
+## Demo
+
+[![HandGlide demo: planning a route on Google Maps](media/handglide-demo.jpg)](media/handglide-demo.mp4)
+
+[Watch the 90-second demo](media/handglide-demo.mp4).
+
 > **Early version (0.1).** Watch it while it works.
 
 ## Install
