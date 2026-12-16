@@ -10,9 +10,9 @@ HandGlide is not affiliated with OpenAI, Google, Anthropic or OpenRouter. See th
 
 [![HandGlide demo: planning a route on Google Maps](media/handglide-demo.jpg)](media/handglide-demo.mp4)
 
-[Watch the 90-second demo](media/handglide-demo.mp4).
+[Watch the demo (under two minutes)](media/handglide-demo.mp4).
 
-> **Early version (0.1).** Watch it while it works.
+> **Early version (0.2).** Watch it while it works.
 
 ## Memory, skills and other apps
 
