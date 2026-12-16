@@ -4,7 +4,7 @@
 
 Talk to your Windows computer, or type, and watch it happen. An open-source alternative to OpenAI Skydive that runs on your own API key: Google Gemini, OpenAI, Anthropic or OpenRouter.
 
-HandGlide is not affiliated with OpenAI, Google, Anthropic or OpenRouter. A one-page introduction is in [site/index.html](site/index.html).
+HandGlide is not affiliated with OpenAI, Google, Anthropic or OpenRouter. See the one-page introduction: https://chadaramkarunakar16.github.io/handglide/
 
 > **Early version (0.1).** Watch it while it works.
 
