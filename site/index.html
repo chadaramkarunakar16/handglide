@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HandGlide: say it, watch it happen</title>
-<meta name="description" content="The open-source screen assistant for Windows. It sees your screen, shows you where to click, or does the task for you. Bring your own key.">
+<meta name="description" content="The open-source screen assistant for Windows. It sees your screen, shows you where to click, or does the task for you. Use your own AI key, or your Claude or ChatGPT plan.">
 <meta property="og:image" content="https://chadaramkarunakar16.github.io/handglide/og.png">
 <meta property="og:url" content="https://chadaramkarunakar16.github.io/handglide/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0a0a0a">
 <script>document.documentElement.classList.add("js")</script>
 <meta property="og:title" content="HandGlide: say it, watch it happen">
-<meta property="og:description" content="An open-source screen assistant for Windows. Bring your own key.">
+<meta property="og:description" content="An open-source screen assistant for Windows. Use your own AI key, or your Claude or ChatGPT plan.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='116' fill='%230a0a0a'/%3E%3Cpath d='M100 100L256 264L210 408Q204 420 198 408Z' fill='%23fff'/%3E%3Cpath d='M100 100L408 198Q420 204 408 210L264 256Z' fill='%238c8c8c'/%3E%3C/svg%3E">
 <style>
   :root { --bg: #0a0a0a; --raise: #121212; --line: rgba(255,255,255,.11); --strong: rgba(255,255,255,.3); --fg: #f5f5f5; --dim: #8f8f8f; --serif: "Iowan Old Style", "Palatino Linotype", Georgia, serif; }
@@ -187,7 +187,7 @@
   .wires path { stroke-dasharray: 5 7; vector-effect: non-scaling-stroke; animation: flow 1.4s linear infinite; }
   @keyframes flow { to { stroke-dashoffset: -24; } }
   .yourkey { display: table; margin: 0 auto; border: 1px solid var(--strong); border-radius: 999px; padding: 8px 20px; font-size: 14px; background: var(--raise); }
-  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
   .tiles .card { grid-column: auto; min-height: 130px; }
 
   #safe li { justify-content: flex-start; align-items: center; }
@@ -241,7 +241,7 @@
 
 <nav class="menubar">
   <b><svg><use href="#logo"/></svg>HandGlide</b>
-  <div class="links"><a href="#does">What it does</a><a href="#try">Try it</a><a href="#keys">Keys</a><a href="#safe">Safety</a><a href="#faq">Questions</a></div>
+  <div class="links"><a href="#does">What it does</a><a href="#grows">New</a><a href="#try">Try it</a><a href="#keys">Keys and plans</a><a href="#safe">Safety</a><a href="#faq">Questions</a></div>
   <time id="clock"></time>
   <a class="solid" href="#start">Get it</a>
 </nav>
@@ -257,7 +257,7 @@
       <a class="solid" href="https://github.com/chadaramkarunakar16/handglide/releases/download/v0.2.0/HandGlide-Setup-0.2.0.exe">Download for Windows</a>
       <a class="outline" href="https://github.com/chadaramkarunakar16/handglide">View the code</a>
     </div>
-    <p class="keys">Free and open source. Your own AI key. Hold <kbd>Ctrl</kbd> <kbd>Space</kbd> to talk.</p>
+    <p class="keys">Free and open source. Your own AI key, or your Claude or ChatGPT plan. <kbd>Ctrl</kbd> <kbd>Space</kbd> to talk.</p>
 
     <div class="tabs" role="tablist" aria-label="Demo">
       <button role="tab" aria-selected="true" data-mode="do">Do it</button>
@@ -293,11 +293,21 @@
     </div>
   </section>
 
+  <section id="grows">
+    <h2>It gets <em>to know you.</em></h2>
+    <p>New in version 0.2.</p>
+    <div class="bento">
+      <article class="card"><span class="say">“No, use Edge for that.”</span><h3>It remembers</h3><p>Preferences and corrections are kept encrypted on your computer. Read, edit or switch them off in Settings.</p></article>
+      <article class="card"><span class="say">“Learn how to do this.”</span><h3>It learns skills</h3><p>It looks the task up on the web and shows you the notes. Nothing is kept until you press Save, and you can practise it.</p></article>
+      <article class="card"><span class="say">“What do you know about me?”</span><h3>Your other AI apps can use it</h3><p>Claude, Antigravity and other MCP apps can share its memory and skills, and control the screen if you allow that. Off until you switch it on.</p></article>
+    </div>
+  </section>
+
   <section>
     <h2>Three steps <em>to start.</em></h2>
     <div class="steps">
-      <div><h3>Paste a key</h3><p>Gemini, OpenAI, Anthropic or OpenRouter. It stays encrypted on your computer.</p></div>
-      <div><h3>Hold Ctrl + Space</h3><p>Say what you want, or type it. Voice needs a Gemini or OpenAI key.</p></div>
+      <div><h3>Choose your AI</h3><p>Paste a key, which stays encrypted on your computer, or sign in with your Claude or ChatGPT plan.</p></div>
+      <div><h3>Press Ctrl + Space</h3><p>Say what you want, or type it. With a Gemini or OpenAI key, hold it while you talk. Otherwise Windows voice typing takes your words, and a pause sends them.</p></div>
       <div><h3>Watch, or stop</h3><p>Press Esc twice to end a task. Move your mouse and it pauses.</p></div>
     </div>
   </section>
@@ -319,11 +329,13 @@
   </section>
 
   <section id="keys">
-    <h2>Use the key <em>you already have.</em></h2>
-    <p>Each job gets an inexpensive model. You pay your provider, and nothing to us.</p>
-    <p class="yourkey">Your key</p>
-    <svg class="wires" viewBox="0 0 100 66" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0C50 40 12 26 12 66"/><path d="M50 0C50 40 37 26 37 66"/><path d="M50 0C50 40 63 26 63 66"/><path d="M50 0C50 40 88 26 88 66"/></svg>
+    <h2>Use the key or plan <em>you already have.</em></h2>
+    <p>A key is billed by your provider. A plan is used within its own limits. You pay nothing to us.</p>
+    <p class="yourkey">Your key or plan</p>
+    <svg class="wires" viewBox="0 0 100 66" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0C50 40 16 26 16 66"/><path d="M50 0V66"/><path d="M50 0C50 40 84 26 84 66"/></svg>
     <div class="tiles">
+      <article class="card"><h3>Claude plan</h3><p>Through your own Claude Code, signed in by you.</p></article>
+      <article class="card"><h3>ChatGPT plan</h3><p>Sign in with Plus or Pro. New, and not yet tried with a live account.</p></article>
       <article class="card"><h3>Google Gemini</h3><p>Live voice, and a low-cost model for typing.</p></article>
       <article class="card"><h3>OpenAI</h3><p>Typing, and voice turned into text.</p></article>
       <article class="card"><h3>Anthropic</h3><p>Typing.</p></article>
@@ -340,21 +352,23 @@
       <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>You move the mouse <span>it pauses</span></li>
       <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Password managers and banking windows <span>no picture is taken</span></li>
       <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Bulk messaging or following <span>it declines</span></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Another AI app wants to save something <span>asks first</span></li>
     </ul>
   </section>
 
   <section id="faq">
     <h2>Questions.</h2>
-    <details><summary>What leaves my computer?</summary><p>While you use it, pictures of your main screen and your voice go to the AI provider you chose, under their terms. On a free key a provider may use them to improve its products. HandGlide stores no pictures or sound.</p></details>
-    <details><summary>What does it cost?</summary><p>HandGlide is free. Your provider charges your key for what you use, so set a spending limit there.</p></details>
+    <details><summary>What leaves my computer?</summary><p>While you use it, pictures of your main screen and your requests go to the AI provider you chose, under their terms. With a Gemini or OpenAI key your voice goes there too; otherwise Windows voice typing sends it to Microsoft. On a free key a provider may use what you send to improve its products. HandGlide stores no pictures or sound. What it remembers about you stays on your computer and is sent along with requests while memory is on. A connected AI app sends what it reads to its own provider.</p></details>
+    <details><summary>What does it cost?</summary><p>HandGlide is free. A key is charged for what you use, so set a spending limit there. A Claude or ChatGPT plan uses that plan's limits.</p></details>
+    <details><summary>Can I use my Claude or Antigravity subscription?</summary><p>Yes. For Claude, install Claude Code, run <b>claude auth login</b>, then choose Claude subscription in Settings. It is slower than live voice and does not draw on the screen. For Antigravity, switch on connections in Settings and type your request inside Antigravity.</p></details>
     <details><summary>Can a website ban me for using it?</summary><p>It clicks and types as you would and refuses bulk actions, but no tool can promise that a site will not restrict an account for automated use. Read the site's rules first.</p></details>
-    <details><summary>Is it finished?</summary><p>No. This is version 0.1. Long tasks can fail or stop half way. The list of what has and has not passed live testing is in the repository.</p></details>
+    <details><summary>Is it finished?</summary><p>No. This is version 0.2. Long tasks can fail or stop half way. The list of what has and has not passed live testing is in the repository.</p></details>
   </section>
 
   <section id="start">
     <h2>Get it <em>running.</em></h2>
     <p style="margin-top:22px"><a class="solid" href="https://github.com/chadaramkarunakar16/handglide/releases/download/v0.2.0/HandGlide-Setup-0.2.0.exe">Download the installer (121 MB)</a></p>
-    <p>Version 0.1 for Windows 10 or 11. The installer is not code-signed yet, so Windows may warn you: choose <b>More info</b>, then <b>Run anyway</b>. Then open Settings and paste your own AI key.</p>
+    <p>Version 0.2 for Windows 10 or 11. The installer is not code-signed yet, so Windows may warn you: choose <b>More info</b>, then <b>Run anyway</b>. Then open Settings and choose your AI.</p>
     <p>Or build it from source, with Node.js 22 or newer:</p>
     <div class="window"><header><i></i><i></i><i></i><span>PowerShell</span><button id="copy">Copy</button></header>
       <div class="terminal"><span><i>&gt;</i> git clone https://github.com/chadaramkarunakar16/handglide</span><span><i>&gt;</i> cd handglide</span><span><i>&gt;</i> npm install</span><span><i>&gt;</i> npm start</span></div>
