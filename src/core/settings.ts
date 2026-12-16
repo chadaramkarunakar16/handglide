@@ -1,5 +1,6 @@
 import { COLORS, clean } from "./actions.ts";
 import { PROVIDERS, type Provider } from "./providers.ts";
+import { LEVELS, type Level } from "./mcp.ts";
 
 export interface Settings {
   /** Whose key is used. */
@@ -20,6 +21,10 @@ export interface Settings {
   speak: "talk" | "always" | "never";
   /** Offer two likely next steps after an answer. */
   suggest: boolean;
+  /** Keep facts about the user and recent requests on this computer, and tell the model. */
+  memory: boolean;
+  /** What other AI apps on this computer may do through HandGlide. */
+  connect: Level;
   /** One per line or comma separated: while a window with one of these in its title is open, the screen is not looked at. */
   protect: string;
 }
@@ -36,6 +41,8 @@ export const DEFAULTS: Settings = {
   color: "white",
   speak: "talk",
   suggest: true,
+  memory: true,
+  connect: "off",
   protect: "1password, bitwarden, keepass, lastpass, dashlane, password, net banking, netbanking",
 };
 
@@ -57,6 +64,8 @@ export function mergeSettings(base: Settings, raw: unknown): Settings {
     color: COLORS.includes(String(r.color)) ? String(r.color) : base.color,
     speak: r.speak === "talk" || r.speak === "always" || r.speak === "never" ? r.speak : base.speak,
     suggest: r.suggest === true || r.suggest === "on" ? true : r.suggest === false || r.suggest === "off" ? false : base.suggest,
+    memory: r.memory === true || r.memory === "on" ? true : r.memory === false || r.memory === "off" ? false : base.memory,
+    connect: LEVELS.find((l) => l === r.connect) ?? base.connect,
     protect: typeof r.protect === "string" ? r.protect.slice(0, 1000) : base.protect,
   };
 }

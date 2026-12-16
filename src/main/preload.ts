@@ -1,7 +1,7 @@
 import { contextBridge, ipcRenderer } from "electron";
 
-const OUT = ["ask", "open", "mic", "audio", "stop", "allow", "hide", "open-settings", "resize", "settings:get", "settings:save", "hover", "shot"];
-const IN = ["status", "say", "heard", "color", "point", "draw", "camera", "voice", "next", "mic", "focus", "rest"];
+const OUT = ["ask", "open", "mic", "audio", "stop", "allow", "hide", "open-settings", "resize", "settings:get", "settings:save", "hover", "shot", "open-skills", "ask-spoken", "drag", "chatgpt:signin", "chatgpt:signout", "skills:get", "skills:learn", "skills:save", "skills:discard", "skills:delete", "skills:test", "skills:improve"];
+const IN = ["status", "say", "heard", "color", "point", "draw", "camera", "voice", "next", "mic", "focus", "rest", "skills", "dictate", "speak"];
 
 contextBridge.exposeInMainWorld("hg", {
   send: (channel: string, data?: unknown) => {

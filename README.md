@@ -14,6 +14,15 @@ HandGlide is not affiliated with OpenAI, Google, Anthropic or OpenRouter. See th
 
 > **Early version (0.1).** Watch it while it works.
 
+## Memory, skills and other apps
+
+- **It remembers you.** Corrections and preferences are kept on your computer. See or delete them under Settings, About you.
+- **It learns skills.** Tray menu, Skills: name something, read the notes it writes from the web, save, and practise. Or use the [master prompt](docs/MASTER-PROMPT.md) from another app.
+- **It works with your other AI apps.** Allow it in Settings, copy the setup into Claude Desktop, Claude Code, Antigravity or another MCP app, and they share HandGlide's memory and skills, and can act on screen under the same Allow and refuse rules.
+- **It can use your Claude subscription.** Install [Claude Code](https://claude.com/claude-code), run `claude` and type `/login`, then choose Claude subscription in Settings. HandGlide starts your own Claude Code with only HandGlide's tools: no shell, no file access. For voice, press Ctrl+Space, speak and pause: it uses Windows voice typing, so no API key is needed. There is no separate "is it done" check or drawings.
+- **Antigravity users:** type inside Antigravity and let it use HandGlide through the connection above.
+- **It can use your ChatGPT plan.** Choose ChatGPT plan in Settings and press Continue with ChatGPT (Plus or Pro).
+
 ## Install
 
 1. Download the installer from the [latest release](https://github.com/chadaramkarunakar16/handglide/releases/latest), or build it yourself (below).
@@ -63,6 +72,12 @@ These checks rely on what the model says it is touching and on a word list. They
 
 - While you use it, pictures of your main screen (about one a second, plus one for the final check), your voice, and camera pictures when you ask it to look or play, go to the provider you chose. **On a free key Google may use them to improve its products.**
 - While a window with a protected word in its title is open (password managers and banking by default), no picture is taken.
+- Skills: learning one sends a web search and the notes to your AI provider. Notes come from web pages, so read them before saving.
+- Other apps: off until you allow it in Settings. What a connected app reads or sees goes to that app's AI provider.
+- Claude subscription: requests and screen pictures go to Anthropic through your own Claude Code. HandGlide never reads its sign-in.
+- ChatGPT sign-in is stored encrypted; requests count against your plan. For voice it uses Windows voice typing, which sends your speech to Microsoft.
+- Once a start, the installed app asks GitHub whether a newer release exists. Nothing about you is sent.
+- Memory: what you tell it about yourself, your corrections and your recent requests are kept encrypted on your computer and sent to your AI provider with each request. See, edit, delete or switch it off in Settings under About you. Passwords, codes, keys and long numbers are filtered out, but the filter cannot catch everything.
 - HandGlide stores no pictures or sound and sends no usage data. A short list of what it did (never the typed text) is kept on your computer: tray icon, Activity log. Your key is encrypted by Windows on your computer.
 
 ## Limits
@@ -73,7 +88,7 @@ These checks rely on what the model says it is touching and on a word list. They
 - Clicks are lined up with the controls Windows reports; where a program reports none (games, remote desktops), accuracy rests on the model alone.
 - Small or crowded controls are sometimes missed.
 - Longer tasks can fail or be left half done. The final check catches many of these, not all, so look at the result yourself.
-- It does not start until you finish speaking, and remembers nothing between tasks. See [docs/FEATURES.md](docs/FEATURES.md).
+- It does not start until you finish speaking. It remembers only what you tell it about yourself and your recent requests. See [docs/FEATURES.md](docs/FEATURES.md).
 
 ## Build from source
 

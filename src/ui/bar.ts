@@ -51,6 +51,63 @@ text.addEventListener("keydown", (e) => {
     fit();
   }
 });
+// ---- voice without an API key: Windows voice typing writes into the box, and a pause sends it -----------------------
+
+let dictating = false;
+let paused: ReturnType<typeof setTimeout> | undefined;
+
+function endDictation(): void {
+  clearTimeout(paused);
+  if (!dictating) return;
+  dictating = false;
+  mic.classList.remove("on");
+}
+
+function sendSpoken(): void {
+  endDictation();
+  if (!text.value.trim()) return;
+  hg.send("ask-spoken", text.value);
+  text.value = "";
+  fit();
+}
+
+text.addEventListener("input", () => {
+  if (!dictating) return;
+  clearTimeout(paused);
+  paused = setTimeout(sendSpoken, 2200);
+});
+// typing by hand means the words are being corrected: wait for Enter
+text.addEventListener("keydown", (e) => {
+  // voice typing itself sends key events, which are not the user's
+  if (!e.metaKey && !e.ctrlKey && (e.key.length === 1 || e.key === "Backspace" || e.key === "Delete" || e.key === "Enter")) endDictation();
+});
+hg.on("dictate", () => {
+  if (dictating) {
+    // pressed again: done speaking
+    status.textContent = "";
+    sendSpoken();
+    fit();
+    return;
+  }
+  wake();
+  text.focus();
+  dictating = true;
+  mic.classList.add("on");
+  status.textContent = "Speak now. It sends when you pause; type to edit first.";
+  fit();
+  // nothing arrived: say what to check, then stop waiting
+  clearTimeout(paused);
+  paused = setTimeout(() => {
+    status.textContent = "Nothing heard. Press Windows + H here and follow what Windows asks, or check Settings, Privacy, Speech.";
+    fit();
+    paused = setTimeout(endDictation, 20_000);
+  }, 10_000);
+});
+hg.on("speak", (words) => {
+  speechSynthesis.cancel();
+  speechSynthesis.speak(new SpeechSynthesisUtterance(String(words)));
+});
+
 let lastEsc = 0;
 window.addEventListener("keydown", (e) => {
   if (e.ctrlKey && e.key.toLowerCase() === "d") {
@@ -70,8 +127,33 @@ $("settings").onclick = () => hg.send("open-settings");
 $("hide").onclick = () => {
   hg.send("hide");
 };
-orb.onclick = () => {
-  hg.send("open");
+// the logo is both a button and a handle: a small movement while held drags it, a plain click opens the bar
+let held: { x: number; y: number } | null = null;
+let dragged = false;
+orb.addEventListener("pointerdown", (e) => {
+  if (e.button !== 0) return;
+  held = { x: e.screenX, y: e.screenY };
+  dragged = false;
+  orb.setPointerCapture(e.pointerId);
+});
+orb.addEventListener("pointermove", (e) => {
+  if (!held || (!dragged && Math.hypot(e.screenX - held.x, e.screenY - held.y) < 4)) return;
+  if (!dragged) {
+    // where it was taken hold of, before it has moved
+    dragged = true;
+    hg.send("drag", "start");
+  }
+  hg.send("drag", "move");
+});
+for (const type of ["pointerup", "pointercancel"]) {
+  orb.addEventListener(type, () => {
+    held = null;
+    if (dragged) hg.send("drag", "end");
+  });
+}
+orb.onclick = (e) => {
+  if (!dragged || e.detail === 0) hg.send("open");
+  dragged = false;
 };
 $("yes").onclick = () => hg.send("allow", true);
 $("no").onclick = () => hg.send("allow", false);
@@ -94,6 +176,7 @@ hg.on("focus", () => {
 });
 hg.on("rest", () => {
   clearTimeout(settle);
+  endDictation();
   text.blur();
   rest(true);
 });
@@ -161,6 +244,7 @@ let due = 0;
 
 hg.on("voice", (data) => {
   if (typeof data !== "string") {
+    speechSynthesis.cancel();
     void speaker?.close();
     speaker = null;
     return;

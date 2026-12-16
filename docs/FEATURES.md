@@ -27,9 +27,9 @@ Collected 16 December 2026 from OpenAI's [announcement](https://openai.com/index
 | 19 | Custom instructions | yes | Passed |
 | 20 | Action speed: deliberate, balanced, fast | yes | not yet |
 | 21 | Model speed: default or fastest | part (you can change the model name) | |
-| 22 | Memory, with reset | no | |
+| 22 | Memory, with reset | yes | Facts you state and recent requests; edit, delete or switch off in Settings |
 | 23 | Usage notices and pause at a limit | no | |
-| 24 | Hands long tasks to ChatGPT or Codex | no | |
+| 24 | Hands long tasks to ChatGPT or Codex | part | Other AI apps connect over MCP and use HandGlide; ChatGPT plan sign-in |
 
 ## Added beyond that list
 
@@ -63,9 +63,15 @@ Ideas taken from [HeyClicky](https://www.heyclicky.com/), built in our own way. 
 | Video editing by voice (Premiere, DaVinci) | app not set up here | |
 | Photoshop thumbnail, Blender model, piano, games, aim trainer | not attempted; these need the speed and drawing control of a model built for it | |
 
+- Skills: looked up on the web, approved by you, practised and scored.
+- MCP server for other AI apps: memory, skills, screen and actions.
+- ChatGPT plan sign-in (not yet tried with a real account).
+- Claude subscription through the user's own Claude Code (not yet tried signed in).
+- Update notice; first-run steps in Settings.
+
 ## Later
 
 - Run the full lesson and the longer tasks again on the cheaper typed model.
 - Live-test OpenAI, Anthropic and OpenRouter with real keys.
-- Start acting while the user is still talking; memory between tasks; usage notices.
+- Start acting while the user is still talking; usage notices.
 - Camera game with a real hand; the installer on a clean PC.

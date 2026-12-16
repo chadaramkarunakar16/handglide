@@ -19,7 +19,7 @@ input::placeholder, textarea::placeholder { color: #5c5c5c; }
 /* ---- the bar ---- */
 .bar { background: transparent; overflow: hidden; padding: 8px; }
 /* at rest: only the logo, breathing quietly */
-#orb { position: fixed; left: 8px; top: 4px; width: 56px; height: 56px; padding: 0; border-radius: 50%; background: var(--bg); border: 1px solid var(--line-strong); display: grid; place-items: center; animation: breathe 3.2s ease-in-out infinite; }
+#orb { position: fixed; left: calc(50% - 28px); top: 4px; width: 56px; height: 56px; padding: 0; border-radius: 50%; background: var(--bg); border: 1px solid var(--line-strong); display: grid; place-items: center; touch-action: none; animation: breathe 3.2s ease-in-out infinite; }
 #orb img { width: 34px; height: 34px; border-radius: 9px; -webkit-user-drag: none; }
 #orb:hover { border-color: #fff; }
 body:has(#orb:not([hidden])) { -webkit-app-region: drag; padding: 0; }
@@ -96,6 +96,7 @@ body:is([data-state="asking"], [data-state="paused"]) #box { border-color: var(-
 .settings h2 { font-size: 11px; font-weight: 600; margin: 22px 0 10px; color: var(--dim); text-transform: uppercase; letter-spacing: .09em; }
 .settings label { display: block; margin-bottom: 12px; font-size: 13px; }
 .settings label input, .settings label select, .settings label textarea { display: block; width: 100%; margin-top: 6px; padding: 9px 12px; background: var(--raise); border: 1px solid var(--line); border-radius: 10px; outline: 0; resize: vertical; }
+.settings label.check input { display: inline; width: auto; margin: 0 8px 0 0; }
 .settings label :is(input, select, textarea):focus { border-color: var(--line-strong); }
 .settings option { background: var(--raise); }
 .settings .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -105,3 +106,9 @@ body:is([data-state="asking"], [data-state="paused"]) #box { border-color: var(-
 #result { color: var(--dim); font-size: 12.5px; }
 ::-webkit-scrollbar { width: 8px; }
 ::-webkit-scrollbar-thumb { background: #262626; border-radius: 8px; }
+.settings ol.note { padding-left: 18px; }
+.settings .skill { margin-bottom: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; }
+.settings .skill summary { cursor: pointer; }
+.settings .skill pre { white-space: pre-wrap; font: inherit; user-select: text; }
+.settings .skill input { padding: 6px 10px; margin-right: 6px; background: var(--raise); border: 1px solid var(--line); border-radius: 10px; }
+.settings .skill button { margin-right: 6px; }

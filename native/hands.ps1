@@ -107,6 +107,12 @@ public static class Hands {
     Thread.Sleep(120); ours = false;
   }
 
+  public static bool Focus(long h) {
+    IntPtr w = new IntPtr(h);
+    if (GetForegroundWindow() != w) Bring(w);
+    return GetForegroundWindow() == w;
+  }
+
   public static bool Down(int[] keys) { foreach (int k in keys) if ((GetAsyncKeyState(k) & 0x8000) == 0) return false; return keys.Length > 0; }
   public static int[] Cursor() { POINT p; GetCursorPos(out p); return new int[] { p.X, p.Y }; }
   public static void Rebase() { POINT p; GetCursorPos(out p); lastX = p.X; lastY = p.Y; }
@@ -360,6 +366,14 @@ while ($true) {
         $name = [string]$c.key
         if ($vk.ContainsKey($name)) { $code = [uint16]$vk[$name] } elseif ($name -match '^[a-z0-9]$') { $code = [uint16][char]$name.ToUpper() } else { throw "unknown key $name" }
         [Hands]::Press([uint16[]]$mods, $code)
+      }
+      # Windows voice typing (Win+H), into HandGlide's own box. Only HandGlide asks for this, never the model.
+      "dictate" {
+        # a shortcut still held would turn Win+H into something else: wait for Ctrl, Shift, Alt, Space and Win to be let go
+        for ($i = 0; $i -lt 200 -and @(0x11, 0x10, 0x12, 0x20, 0x5B | Where-Object { [Hands]::Down([int[]]@($_)) }).Count; $i++) { Start-Sleep -Milliseconds 50 }
+        if (-not [Hands]::Focus([long]$c.window)) { throw "HandGlide's box could not be selected. Click it, then press Windows + H" }
+        Start-Sleep -Milliseconds 120
+        [Hands]::Press([uint16[]]@(0x5B), [uint16]0x48)
       }
       "app" {
         if ($null -eq $apps) { $apps = @(Get-StartApps) }

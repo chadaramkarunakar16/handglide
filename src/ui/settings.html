@@ -6,11 +6,21 @@
 <body class="settings">
   <header><img src="icon.png" alt=""><h1>HandGlide</h1></header>
   <form id="form">
+    <ol id="first" class="note" hidden>
+      <li>Choose whose AI to use below, then paste its key or sign in.</li>
+      <li>Press Save.</li>
+      <li>Press Ctrl+Space and say what you want. Stop, or Esc twice, ends it at any moment.</li>
+    </ol>
     <h2>Your key</h2>
     <label>Provider
-      <select name="provider"><option value="gemini">Google Gemini (recommended: live voice)</option><option value="openai">OpenAI</option><option value="anthropic">Anthropic</option><option value="openrouter">OpenRouter</option></select>
+      <select name="provider"><option value="gemini">Google Gemini (recommended: live voice)</option><option value="openai">OpenAI</option><option value="chatgpt">ChatGPT plan (Plus or Pro)</option><option value="claude">Claude subscription (through Claude Code)</option><option value="anthropic">Anthropic</option><option value="openrouter">OpenRouter</option></select>
     </label>
-    <label>API key
+    <div id="plan" hidden>
+      <p class="note" id="planwho"></p>
+      <p><button type="button" class="ghost" id="signin">Continue with ChatGPT</button> <button type="button" class="ghost" id="signout">Sign out</button></p>
+    </div>
+    <p id="claude" class="note" hidden><span id="claudewho"></span></p>
+    <label id="keyrow">API key
       <input name="key" type="password" autocomplete="off">
       <small id="keyhelp"></small>
     </label>
@@ -40,6 +50,32 @@
       <label class="other">Model <input name="otherModel" spellcheck="false"></label>
     </div>
     <label>Custom instructions <textarea name="instructions" rows="3" maxlength="1500" placeholder="For example: use Outlook for email"></textarea></label>
+    <h2>About you</h2>
+    <label>Memory
+      <select name="memory"><option value="on">On</option><option value="off">Off</option></select>
+    </label>
+    <label>What HandGlide remembers (one per line; edit or delete any)
+      <textarea name="facts" rows="4" placeholder="For example: I use Outlook for email"></textarea>
+      <small>Also remembered when you correct it. Stored encrypted on this computer, and sent to your AI provider with your requests while memory is on.</small>
+    </label>
+    <label>Recent requests
+      <textarea id="history" rows="3" readonly></textarea>
+    </label>
+    <label class="check"><input type="checkbox" name="forgetHistory"> Forget recent requests when I save</label>
+    <h2>Skills and other apps</h2>
+    <p><button type="button" class="ghost" id="skills">Open skills</button></p>
+    <label>Let other AI apps on this computer use HandGlide
+      <select name="connect"><option value="off">No</option><option value="memory">Memory and skills only</option><option value="control">Memory, skills, screen and actions</option></select>
+      <small>They connect over MCP. Saving anything asks you first, and with actions on they follow the same Allow and refuse rules. What they read or see goes to their AI provider.</small>
+    </label>
+    <div id="setup" hidden>
+      <label>For Claude Desktop, Antigravity and others: add this to the app's MCP settings
+        <textarea id="setupjson" rows="6" readonly></textarea>
+      </label>
+      <label>For Claude Code: run this once
+        <textarea id="setupcli" rows="3" readonly></textarea>
+      </label>
+    </div>
     <h2>Privacy</h2>
     <label>Never look while a window title contains
       <textarea name="protect" rows="2" maxlength="1000"></textarea>

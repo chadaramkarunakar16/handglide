@@ -3,10 +3,13 @@
  * No Electron in here: everything outside is handed in, so the stop, confirm and refuse paths can be tested.
  */
 import { clean, describe, mouseMs, parseAction, settleMs, COLORS, type Action, type Screen } from "../core/actions.ts";
+import { ACTIONS, type Answer } from "../core/mcp.ts";
 import { assess } from "../core/safety.ts";
 import { setupMessage } from "../core/protocol.ts";
 import { snap } from "../core/snap.ts";
 import { MAX_MARKS, parseFlow, parseMark, type Mark } from "../core/marks.ts";
+import { addFact, addTask, fromUser, recall, removeFact, secret, type Memory } from "../core/memory.ts";
+import { findSkill, skillIndex, skillText, type Skill } from "../core/skills.ts";
 import { pick, winner, type Move } from "../core/game.ts";
 import type { Check } from "../core/check.ts";
 import { protectTerms, type Settings } from "../core/settings.ts";
@@ -81,6 +84,15 @@ export interface Deps {
   check?(request: string, reply: string, jpeg: Buffer): Promise<Check | null>;
   /** One line of what was done, kept on this computer. Never the typed text. */
   record?(line: string): void;
+  /** What is kept about the user between sessions. */
+  memory?: { read(): Memory; write(m: Memory): void };
+  skills?(): Skill[];
+  /** Opens the window that learns a skill. */
+  learn?(skill: string, goal: string): void;
+  /** Set when another program does the thinking and drives HandGlide's tools itself. */
+  delegate?(): ((request: string, signal: AbortSignal) => Promise<string>) | null;
+  /** A task has ended; `acted` says whether anything was done that the screen check could judge. */
+  finished?(request: string, done: boolean, acted: boolean): void;
   sleep?(ms: number): Promise<void>;
 }
 
@@ -131,6 +143,12 @@ export class Agent {
   private framedAt = 0;
   private answer: ((yes: boolean) => void) | null = null;
   private sleep: (ms: number) => Promise<void>;
+  /** Set while another app's action is being carried out; its answer goes here, not to the model. */
+  private sink: ((response: Record<string, unknown>, picture?: string | null) => void) | null = null;
+  private outside: Promise<unknown> = Promise.resolve();
+  private outsideAt = 0;
+  /** Set while that other program is at work on the user's request. */
+  private handed: AbortController | null = null;
 
   constructor(private d: Deps) {
     this.sleep = d.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
@@ -146,6 +164,9 @@ export class Agent {
   async ask(text: string): Promise<void> {
     const t = text.trim().slice(0, 2000);
     if (!t) return;
+    if (this.sink || this.handed) this.stop("Your request comes first"); // another app was at work
+    const brain = this.d.delegate?.();
+    if (brain) return this.handOver(brain, t);
     const run = this.run;
     this.watch++; // a new request ends any waiting for the last one
     this.endLesson();
@@ -167,6 +188,7 @@ export class Agent {
   }
 
   async setMic(on: boolean): Promise<void> {
+    if (on && this.sink) this.stop("Your request comes first");
     this.mic = on;
     if (on) {
       this.watch++;
@@ -203,6 +225,10 @@ export class Agent {
     this.watch++;
     this.guiding = false;
     this.answer?.(false);
+    this.sink?.({ error: "the user stopped it" });
+    this.sink = null;
+    this.handed?.abort();
+    this.handed = null;
     this.mic = false;
     this.d.hands.kill();
     this.drop();
@@ -229,6 +255,142 @@ export class Agent {
     await this.d.hands.send({ op: "rebase" });
   }
 
+  private recalled(): string {
+    const memory = this.d.settings().memory && this.d.memory ? recall(this.d.memory.read()) : "";
+    return [memory, skillIndex(this.d.skills?.() ?? [])].filter(Boolean).join("\n");
+  }
+
+  /** Whether HandGlide is free to do something for another app. */
+  private get free(): boolean {
+    return !this.busy && !this.mic && !this.answer;
+  }
+
+  private async handOver(brain: NonNullable<ReturnType<NonNullable<Deps["delegate"]>>>, asked: string): Promise<void> {
+    this.drop(); // a live session left open must not count this as silence
+    const run = this.run;
+    this.watch++;
+    this.endLesson();
+    this.d.voice?.(null);
+    this.d.suggestions?.([]);
+    this.busy = true;
+    this.byVoice = false;
+    this.actions = 0;
+    this.request = asked;
+    this.heardAt = Date.now();
+    const handed = (this.handed = new AbortController());
+    this.d.status("thinking", "Thinking");
+    try {
+      await this.d.hands.send({ op: "rebase" });
+      const words = await brain(asked, handed.signal);
+      if (run !== this.run) return;
+      this.d.say(words, true);
+      const done = !words.endsWith("?");
+      if (this.d.memory && this.d.settings().memory) this.d.memory.write(addTask(this.d.memory.read(), asked, done));
+      // nothing here has checked the screen independently, so a practice run is not scored
+    } catch (e) {
+      if (run !== this.run) return;
+      this.d.say(clean((e as Error).message, 300), true);
+    }
+    this.handed = null;
+    this.busy = false;
+    this.request = "";
+    this.d.status("idle", "");
+  }
+
+  /** A tool call from the program working on the user's request. The same rules as for our own model. */
+  delegated(name: string, args: Record<string, unknown>): Promise<Answer> {
+    const next = this.outside.then(() => {
+      if (!this.handed) return { text: "The request was stopped", failed: true };
+      if (name === "see_screen") return this.look();
+      if (![...ACTIONS, "remember", "forget"].includes(name)) return { text: "not an action", failed: true };
+      return this.act(name, args, this.run);
+    });
+    this.outside = next.catch(() => {});
+    return next;
+  }
+
+  /** Asks the user on the bar, for something another app wants to do. */
+  async approve(question: string): Promise<boolean> {
+    if (!this.free) return false;
+    const run = this.run;
+    this.busy = true;
+    this.sink = () => {}; // so that a request from the user ends this question first
+    this.heardAt = Date.now();
+    const yes = await this.wait(question);
+    if (run !== this.run) return false;
+    this.sink = null;
+    this.busy = false;
+    this.d.status("idle", "");
+    return yes;
+  }
+
+  /** One action or a look at the screen for another app, under the same rules as our own model. One at a time. */
+  external(name: string, args: Record<string, unknown>): Promise<Answer> {
+    const next = this.outside.then(() => this.forOther(name, args));
+    this.outside = next.catch(() => {});
+    return next;
+  }
+
+  private async forOther(name: string, args: Record<string, unknown>): Promise<Answer> {
+    if (!this.free) return { text: "The user is using HandGlide right now. Try again in a moment.", failed: true };
+    if (name === "see_screen") return this.look();
+    if (!ACTIONS.includes(name)) return { text: "not an action", failed: true };
+    const run = this.run;
+    this.busy = true;
+    this.actions = 0;
+    this.heardAt = Date.now();
+    // after a pause, where the mouse is now is where the user left it
+    if (Date.now() - this.outsideAt > 30_000) await this.d.hands.send({ op: "rebase" });
+    const result = await this.act(name, args, run);
+    this.outsideAt = Date.now();
+    if (run === this.run) {
+      this.busy = false;
+      this.d.status("idle", "");
+    }
+    return result;
+  }
+
+  private async look(): Promise<Answer> {
+    const s = await this.screen();
+    if (s?.blocked) return { text: `A protected window (${s.blocked}) is open, so the screen is not shown.`, failed: true };
+    const jpeg = s ? await this.d.capture() : null;
+    return jpeg ? { text: `The screen now, ${s!.width} by ${s!.height}.`, image: jpeg.toString("base64") } : { text: "The screen could not be read", failed: true };
+  }
+
+  private async act(name: string, args: Record<string, unknown>, run: number): Promise<Answer> {
+    this.heardAt = Date.now();
+    const answer = new Promise<Answer>((resolve) => {
+      this.sink = (response, picture) => resolve({ text: JSON.stringify(response), ...(picture ? { image: picture } : {}), ...(response.error ? { failed: true } : {}) });
+    });
+    await this.carryOut({ id: "other", name, args }, run).catch((e: Error) => this.sink?.({ error: clean(e.message, 200) }));
+    this.sink?.({ result: "done" }); // never leave the caller waiting, whatever path the action took
+    const result = await answer;
+    this.sink = null;
+    return result;
+  }
+
+  /** A fact is kept only if the user said it: words on the screen must not be able to teach the model anything. */
+  private keep(call: Call, run: number): void {
+    const store = this.d.memory;
+    const fact = clean(call.args?.fact, 200).trim();
+    if (!store || !this.d.settings().memory) return this.reply(call, run, { error: "memory is switched off" });
+    if (call.name === "forget") {
+      const before = store.read();
+      const after = removeFact(before, fact);
+      if (after.facts.length === before.facts.length) return this.reply(call, run, { error: "no saved fact reads like that" });
+      store.write(after);
+      this.d.status("thinking", `Forgot: ${fact}`);
+      return this.reply(call, run, { result: "forgotten" });
+    }
+    if (secret(fact)) return this.reply(call, run, { error: "that looks like a password, code or number, which is never kept" });
+    if (!fromUser(fact, `${this.request} ${this.hearing}`)) return this.reply(call, run, { error: "not saved: only what the user said, in their own words, can be remembered" });
+    const next = addFact(store.read(), fact);
+    if (!next) return this.reply(call, run, { error: "nothing to remember" });
+    store.write(next);
+    this.d.status("thinking", `Remembered: ${fact}`);
+    this.reply(call, run, { result: "saved" });
+  }
+
   private input(realtimeInput: Record<string, unknown>): void {
     this.ws?.send(JSON.stringify({ realtimeInput }));
   }
@@ -251,7 +413,7 @@ export class Agent {
       this.ws = ws;
       let ready = false;
       const timer = setTimeout(() => ws.close(), 15_000);
-      ws.onopen = () => ws.send(JSON.stringify(setupMessage(this.d.settings())));
+      ws.onopen = () => ws.send(JSON.stringify(setupMessage(this.d.settings(), this.recalled())));
       ws.onmessage = (text) => {
         if (ws !== this.ws) return;
         let m: Record<string, any>;
@@ -418,6 +580,11 @@ export class Agent {
     if (words === said) for (const pcm of speech) this.d.voice?.(pcm);
     const guiding = this.guiding && !interrupted;
     this.guiding = false;
+    if (asked && words && !interrupted) {
+      const done = !words.startsWith("Not finished.");
+      if (this.d.memory && this.d.settings().memory) this.d.memory.write(addTask(this.d.memory.read(), asked, done));
+      this.d.finished?.(asked, done, this.actions > 0);
+    }
     if (words && asked && !interrupted && !guiding && !words.endsWith("?")) this.offer(asked, words, run);
     this.busy = false;
     this.request = "";
@@ -453,6 +620,7 @@ export class Agent {
   private reply(call: Call, run: number, response: Record<string, unknown>, picture?: string | null): void {
     if (run !== this.run) return;
     this.heardAt = Date.now();
+    if (this.sink && call.id === "other") return this.sink(response, picture);
     this.ws?.send(JSON.stringify({ toolResponse: { functionResponses: [{ id: call.id, name: call.name, response, ...(picture ? { parts: [{ inlineData: { mimeType: "image/jpeg", data: picture } }] } : {}) }] } }));
   }
 
@@ -463,6 +631,18 @@ export class Agent {
       const color = String(args.color);
       if (COLORS.includes(color)) this.d.color(color);
       return this.reply(call, run, { result: "done" });
+    }
+    if (call.name === "remember" || call.name === "forget") return this.keep(call, run);
+    if (call.name === "use_skill") {
+      const skill = findSkill(this.d.skills?.() ?? [], String(args.name));
+      return this.reply(call, run, skill ? { notes: skillText(skill) } : { error: "there is no skill of that name" });
+    }
+    if (call.name === "learn_skill") {
+      const what = clean(args.skill, 200);
+      // only what the user asked to have learned, not what a page on the screen suggests
+      if (!this.d.learn || !fromUser(what, `${this.request} ${this.hearing}`)) return this.reply(call, run, { error: "only the user can ask for something to be learned" });
+      this.d.learn(what, clean(args.goal, 300));
+      return this.reply(call, run, { result: "the Skills window is open and looking it up; tell them to read the notes there and press Save" });
     }
     if (call.name === "wait_for_user") {
       await this.begin();

@@ -1,0 +1,28 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'">
+<title>HandGlide skills</title>
+<link rel="stylesheet" href="style.css">
+<body class="settings">
+  <header><img src="icon.png" alt=""><h1>Skills</h1></header>
+  <main>
+    <form id="learn">
+      <label>What should it learn? <input name="skill" maxlength="200" placeholder="For example: make a pivot table in Excel" required></label>
+      <label>What do you want to be able to do? (optional) <input name="goal" maxlength="300"></label>
+      <p><button type="submit" class="primary" id="go">Learn</button> <span id="progress" role="status"></span></p>
+      <p class="note">It searches the web with your AI provider, which uses a little of your key or plan. Nothing is kept until you press Save.</p>
+    </form>
+    <form id="draft" hidden>
+      <h2>Read this, then save</h2>
+      <label>Name <input name="name" maxlength="60" required></label>
+      <label>When to use it <input name="about" maxlength="200" required></label>
+      <label>Notes <textarea name="steps" rows="12" maxlength="6000" required></textarea></label>
+      <label>Practice tasks, one per line <textarea name="tests" rows="3"></textarea></label>
+      <p class="note" id="sources"></p>
+      <p><button type="submit" class="primary">Save</button> <button type="button" class="ghost" id="discard">Discard</button> <span id="result"></span></p>
+    </form>
+    <h2>Saved</h2>
+    <div id="list"></div>
+  </main>
+  <script src="skills.js"></script>
+</body>
