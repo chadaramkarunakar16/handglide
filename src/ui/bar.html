@@ -1,0 +1,34 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'">
+<title>HandGlide</title>
+<link rel="stylesheet" href="style.css">
+<body class="bar">
+  <button id="orb" title="HandGlide: click or press the shortcut. Drag the edge to move." aria-label="Open HandGlide" hidden><img src="icon.png" alt=""></button>
+  <main id="box">
+    <div class="row">
+      <img id="logo" src="icon.png" alt="" title="Drag to move">
+      <input id="text" placeholder="What should I do?" maxlength="2000" autocomplete="off" spellcheck="false">
+      <button id="mic" class="round" title="Microphone (Ctrl+D)" aria-label="Microphone">
+        <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+      </button>
+      <button id="play" class="round" title="Play rock, paper, scissors (uses the camera)" aria-label="Play rock, paper, scissors with the camera">
+        <svg viewBox="0 0 24 24"><rect x="3" y="7" width="12" height="10" rx="2"/><path d="M15 11l6-3v8l-6-3"/></svg>
+      </button>
+      <button id="stop" class="round" title="Stop (Esc twice)" aria-label="Stop">
+        <svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" class="solid"/></svg>
+      </button>
+      <span class="rule"></span>
+      <button id="settings" class="round quiet" title="Settings" aria-label="Settings">
+        <svg viewBox="0 0 24 24"><path d="M4 8h10M18 8h2M4 16h2M10 16h10"/><circle cx="16" cy="8" r="2"/><circle cx="8" cy="16" r="2"/></svg>
+      </button>
+      <button id="hide" class="round quiet" title="Shrink to the logo" aria-label="Shrink to the logo">
+        <svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg>
+      </button>
+    </div>
+    <div id="line"><i></i><div id="status"></div></div>
+    <div id="next" hidden></div>
+    <div id="confirm" hidden><button id="yes" class="primary">Allow</button><button id="no" class="ghost">Cancel</button></div>
+  </main>
+  <script src="bar.js"></script>
+</body>

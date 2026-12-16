@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HandGlide: talk to your computer and watch it happen</title>
+<meta name="description" content="The open-source screen assistant for Windows. It sees your screen, shows you where to click, or does the task for you. Bring your own key.">
+<style>
+  :root { --bg: #0a0a0a; --raise: #131313; --line: rgba(255,255,255,.12); --fg: #f5f5f5; --dim: #8f8f8f; }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--fg); font: 16px/1.55 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    background-image: radial-gradient(rgba(255,255,255,.07) 1px, transparent 1px); background-size: 26px 26px; }
+  a { color: inherit; }
+  button { font: inherit; color: inherit; background: none; border: 1px solid var(--line); border-radius: 999px; padding: 8px 18px; cursor: pointer; }
+  button:hover { border-color: rgba(255,255,255,.45); }
+  .menubar { position: sticky; top: 0; z-index: 5; display: flex; gap: 22px; align-items: center; padding: 9px 22px; font-size: 13px; background: rgba(10,10,10,.9); border-bottom: 1px solid var(--line); }
+  .menubar b { display: flex; gap: 9px; align-items: center; }
+  .menubar a { color: var(--dim); text-decoration: none; }
+  .menubar a:hover { color: var(--fg); }
+  .menubar time { margin-left: auto; color: var(--dim); }
+  .mark { width: 18px; height: 18px; border-radius: 5px; background: #fff; }
+  main { max-width: 1040px; margin: 0 auto; padding: 0 22px; }
+  .hero { text-align: center; padding: 92px 0 56px; }
+  .orb { width: 92px; height: 92px; margin: 0 auto 28px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); display: grid; place-items: center; animation: breathe 3.2s ease-in-out infinite; }
+  .orb svg { width: 50px; height: 50px; }
+  @keyframes breathe { 50% { box-shadow: 0 0 34px 6px rgba(255,255,255,.3); } }
+  h1 { font-size: clamp(38px, 7vw, 76px); line-height: 1.04; letter-spacing: -.035em; font-weight: 650; }
+  .hero p { color: var(--dim); font-size: 19px; max-width: 560px; margin: 20px auto 30px; }
+  .cta { display: inline-block; background: #fff; color: #000; font-weight: 600; text-decoration: none; border-radius: 999px; padding: 13px 28px; }
+  kbd { font: 12.5px Consolas, monospace; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; padding: 2px 7px; }
+  small { display: block; margin-top: 14px; color: var(--dim); }
+  h2 { font-size: 32px; letter-spacing: -.02em; margin-bottom: 8px; }
+  section { padding: 56px 0; }
+  section > p { color: var(--dim); max-width: 620px; margin-bottom: 26px; }
+  .window { background: var(--raise); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,.6); }
+  .window > header { display: flex; align-items: center; gap: 7px; padding: 10px 14px; border-bottom: 1px solid var(--line); font-size: 12.5px; color: var(--dim); }
+  .window > header i { width: 10px; height: 10px; border-radius: 50%; background: #3a3a3a; }
+  .window > header span { margin-left: 8px; }
+  .window > div { padding: 22px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px; }
+  .grid .window:nth-child(odd) { transform: rotate(-.6deg); }
+  .grid .window:nth-child(even) { transform: rotate(.6deg); }
+  .grid h3 { font-size: 18px; margin-bottom: 6px; }
+  .grid p { color: var(--dim); font-size: 14.5px; }
+  .say { display: inline-block; margin-bottom: 14px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 12px 12px 12px 3px; font-size: 13.5px; }
+  /* the practice desktop: a small pretend computer to learn on */
+  #desk { position: relative; height: 340px; padding: 0; background: #151515; }
+  #desk .hint { position: absolute; left: 22px; top: 18px; color: var(--dim); font-size: 13.5px; }
+  #m { position: absolute; min-width: 270px; background: #1d1d1d; border: 1px solid var(--line); border-radius: 10px; padding: 6px; }
+  #m button { display: block; width: 100%; border: 0; border-radius: 6px; text-align: left; padding: 9px 12px; }
+  #m button:hover { background: rgba(255,255,255,.08); }
+  #t { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 330px; background: #1d1d1d; border: 1px solid var(--line); border-radius: 14px; padding: 22px; text-align: center; }
+  #t h3 { margin-bottom: 14px; }
+  #ok { position: absolute; left: 0; right: 0; bottom: 22px; text-align: center; }
+  #desk.done { background: #fff; color: #000; }
+  #desk.done .hint { color: #555; }
+  [hidden] { display: none !important; }
+  ul { list-style: none; padding: 0; }
+  li { padding: 11px 0; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 18px; }
+  li span { color: var(--dim); text-align: right; }
+  footer { border-top: 1px solid var(--line); padding: 30px 22px 46px; text-align: center; color: var(--dim); font-size: 14px; }
+</style>
+</head>
+<body>
+<nav class="menubar">
+  <b><i class="mark"></i>HandGlide</b>
+  <a href="#does">What it does</a>
+  <a href="#try">Try it</a>
+  <a href="#keys">Keys</a>
+  <a href="#safe">Safety</a>
+  <time id="clock"></time>
+</nav>
+<main>
+  <div class="hero">
+    <div class="orb" aria-hidden="true">
+      <svg viewBox="112 100 320 340"><path d="M112 112 L268 276 L222 420 Q216 432 210 420 Z" fill="#fff"/><path d="M112 112 L420 210 Q432 216 420 222 L276 268 Z" fill="#8c8c8c"/></svg>
+    </div>
+    <h1>Say it.<br>Watch it happen.</h1>
+    <p>HandGlide is a logo that floats above your work. Talk to it and it sees your screen, shows you where to click, or does the task for you.</p>
+    <a class="cta" href="#start">Get it for Windows</a>
+    <small>Free and open source. You bring your own AI key. Hold <kbd>Ctrl</kbd> <kbd>Space</kbd> to talk.</small>
+  </div>
+
+  <section id="does">
+    <h2>Three ways to use it</h2>
+    <p>The same words work whether you want it done, explained or shown.</p>
+    <div class="grid">
+      <article class="window"><header><i></i><i></i><i></i><span>do it</span></header><div>
+        <span class="say">“Fill in this form with my details.”</span>
+        <h3>It does the work</h3><p>Clicks, types, scrolls and checks the result. It asks before sending or deleting anything. Press Esc twice and it stops.</p>
+      </div></article>
+      <article class="window"><header><i></i><i></i><i></i><span>teach me</span></header><div>
+        <span class="say">“Walk me through dark mode.”</span>
+        <h3>It shows you how</h3><p>It circles the next thing to click, watches you do it, and carries on to the following step by itself.</p>
+      </div></article>
+      <article class="window"><header><i></i><i></i><i></i><span>explain</span></header><div>
+        <span class="say">“How does a neural network learn?”</span>
+        <h3>It draws it</h3><p>Arrows, boxes, notes and flowcharts, right over whatever you have open. Remove any of them with a click.</p>
+      </div></article>
+    </div>
+  </section>
+
+  <section id="try">
+    <h2>A practice desktop</h2>
+    <p>Ask HandGlide: “Teach me how to turn on the dark theme here, step by step.” Then follow its circles. (Here the dark theme flips the little desktop, so you can see it worked.)</p>
+    <div class="window"><header><i></i><i></i><i></i><span>my desktop</span></header>
+      <div id="desk">
+        <span class="hint">Right-click an empty spot for options.</span>
+        <div id="m" hidden><button id="p">Personalise</button></div>
+        <div id="t" hidden><h3>Personalise</h3><button id="d">Dark theme</button></div>
+        <h3 id="ok" hidden>Dark theme is on</h3>
+      </div>
+    </div>
+  </section>
+
+  <section id="keys">
+    <h2>Use the key you have</h2>
+    <p>It picks an inexpensive model for each job. You pay your provider, nothing to us.</p>
+    <ul>
+      <li>Google Gemini <span>live voice, and a low-cost model for typing</span></li>
+      <li>OpenAI <span>typing, and voice turned into text</span></li>
+      <li>Anthropic <span>typing</span></li>
+      <li>OpenRouter <span>typing, with many models</span></li>
+    </ul>
+  </section>
+
+  <section id="safe">
+    <h2>Your computer stays yours</h2>
+    <p>It opens the web in its own guest window, signed in nowhere. It uses your own browser only when you ask.</p>
+    <ul>
+      <li>Passwords, payments, CAPTCHAs <span>always yours to do</span></li>
+      <li>Send, post, delete <span>asks first</span></li>
+      <li>Your mouse moves <span>it pauses</span></li>
+      <li>Bulk messaging or following <span>it declines, to protect your accounts</span></li>
+    </ul>
+  </section>
+
+  <section id="start">
+    <h2>Start</h2>
+    <p>The first version is built from source. You need Windows 10 or 11 and Node.js.</p>
+    <div class="window"><header><i></i><i></i><i></i><span>terminal</span></header><div><code>npm install<br>npm start</code></div></div>
+  </section>
+</main>
+<footer>HandGlide is an independent open-source project, not connected with OpenAI, Google, Anthropic or OpenRouter. MIT licence.</footer>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const tick = () => ($("clock").textContent = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }));
+  tick(); setInterval(tick, 10000);
+  const desk = $("desk"), m = $("m"), t = $("t"), p = $("p"), d = $("d"), ok = $("ok");
+  desk.oncontextmenu = (e) => {
+    e.preventDefault();
+    const r = desk.getBoundingClientRect();
+    m.hidden = false;
+    m.style.left = Math.min(e.clientX - r.left, r.width - 290) + "px";
+    m.style.top = Math.min(e.clientY - r.top, r.height - 70) + "px";
+  };
+  p.onclick = () => { m.hidden = true; t.hidden = false; window.step = 1; };
+  d.onclick = () => { t.hidden = true; ok.hidden = false; desk.classList.add("done"); window.step = 2; };
+  desk.onclick = (e) => { if (!m.contains(e.target)) m.hidden = true; };
+</script>
+</body>
+</html>

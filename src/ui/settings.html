@@ -1,0 +1,50 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'">
+<title>HandGlide settings</title>
+<link rel="stylesheet" href="style.css">
+<body class="settings">
+  <header><img src="icon.png" alt=""><h1>HandGlide</h1></header>
+  <form id="form">
+    <h2>Your key</h2>
+    <label>Provider
+      <select name="provider"><option value="gemini">Google Gemini (recommended: live voice)</option><option value="openai">OpenAI</option><option value="anthropic">Anthropic</option><option value="openrouter">OpenRouter</option></select>
+    </label>
+    <label>API key
+      <input name="key" type="password" autocomplete="off">
+      <small id="keyhelp"></small>
+    </label>
+    <p class="note" id="sent"></p>
+    <h2>Behaviour</h2>
+    <div class="pair">
+      <label>Action speed
+        <select name="speed"><option value="deliberate">Deliberate</option><option value="balanced">Balanced</option><option value="fast">Fast</option></select>
+      </label>
+      <label>Keyboard shortcut <input name="shortcut" spellcheck="false"></label>
+      <label>Reply text colour
+        <select name="color"><option value="white">White</option><option value="yellow">Yellow</option><option value="cyan">Cyan</option><option value="green">Green</option><option value="orange">Orange</option></select>
+      </label>
+      <label>Read replies aloud
+        <select name="speak"><option value="talk">When I talk</option><option value="always">Always</option><option value="never">Never</option></select>
+      </label>
+      <label>Suggest next steps
+        <select name="suggest"><option value="on">Yes</option><option value="off">No</option></select>
+      </label>
+      <label>Web pages open in
+        <select name="browse"><option value="guest">A guest window</option><option value="mine">My own browser</option></select>
+      </label>
+      <label class="gemini">Typed requests
+        <select name="saver"><option value="on">Cheaper model</option><option value="off">Live model</option></select>
+      </label>
+      <label class="gemini">Voice model <input name="model" spellcheck="false"></label>
+      <label class="other">Model <input name="otherModel" spellcheck="false"></label>
+    </div>
+    <label>Custom instructions <textarea name="instructions" rows="3" maxlength="1500" placeholder="For example: use Outlook for email"></textarea></label>
+    <h2>Privacy</h2>
+    <label>Never look while a window title contains
+      <textarea name="protect" rows="2" maxlength="1000"></textarea>
+    </label>
+    <footer><button type="submit" class="primary">Save</button><span id="result"></span></footer>
+  </form>
+  <script src="settings.js"></script>
+</body>

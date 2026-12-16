@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="116" fill="#0a0a0a"/>
+  <!-- a pointer folded like a wing: two blades with a hairline of air between them -->
+  <g transform="translate(-12 -12)">
+  <path d="M112 112 L268 276 L222 420 Q216 432 210 420 Z" fill="#ffffff"/>
+  <path d="M112 112 L420 210 Q432 216 420 222 L276 268 Z" fill="#8c8c8c"/>
+  </g>
+</svg>

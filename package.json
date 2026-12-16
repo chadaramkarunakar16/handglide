@@ -1,0 +1,49 @@
+{
+  "name": "handglide",
+  "productName": "HandGlide",
+  "version": "0.1.0",
+  "description": "Talk to your computer and watch it happen. Open-source, bring your own key.",
+  "license": "MIT",
+  "author": "HandGlide contributors",
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "tsc --noEmit",
+    "test": "node build.mjs --tests && node --test \"dist-test/*.mjs\"",
+    "start": "node build.mjs && electron .",
+    "dist": "node build.mjs && electron-builder --win nsis --publish never"
+  },
+  "build": {
+    "appId": "dev.handglide.app",
+    "productName": "HandGlide",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "native",
+        "to": "native"
+      }
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2"
+  }
+}
